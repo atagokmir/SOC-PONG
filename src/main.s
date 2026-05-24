@@ -31,8 +31,8 @@
  * input, the HEX displays for score tracking, and the ARM A9 private timer for  *
  * generating 60 FPS game loop interrupts.                                       *
  *                                                                               *
- * KEY0/KEY1 control Player 1's paddle (up/down).                                *
- * KEY2/KEY3 control Player 2's paddle (up/down).                                *
+ * KEY2/KEY3 control Player 1's paddle (up/down).                                *
+ * KEY0/KEY1 control Player 2's paddle (up/down).                                *
  *                                                                               *               
  * The timer ISR handles game logic: paddle movement, ball physics, collision    *
  * detection, and scoring. The main loop handles rendering: clearing the screen, *

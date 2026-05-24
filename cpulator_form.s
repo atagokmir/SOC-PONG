@@ -188,8 +188,8 @@
  * input, the HEX displays for score tracking, and the ARM A9 private timer for  *
  * generating 60 FPS game loop interrupts.                                       *
  *                                                                               *
- * KEY0/KEY1 control Player 1's paddle (up/down).                                *
- * KEY2/KEY3 control Player 2's paddle (up/down).                                *
+ * KEY2/KEY3 control Player 1's paddle (up/down).                                *
+ * KEY0/KEY1 control Player 2's paddle (up/down).                                *
  *                                                                               *               
  * The timer ISR handles game logic: paddle movement, ball physics, collision    *
  * detection, and scoring. The main loop handles rendering: clearing the screen, *
@@ -666,11 +666,6 @@ CHECK_COLLISIONS:
     LDR R3, [R3]
 
     BL CHECK_PADDLE_COLLISIONS // Check for collisions with paddles
-    CMP R4, #1
-    BLEQ REVERSE_X_VELOCITY
-    BEQ END_CHECK_COLLISIONS // If paddle collision detected no need to check for scoring conditions
-
-    BL CHECK_SCORE // Check for scoring conditions
 
     END_CHECK_COLLISIONS:
     POP {R0-R4, PC}
@@ -748,10 +743,20 @@ CHECK_PADDLE_COLLISIONS:
 
     // Check for collision
     CMP R1, R7 // Check if top corner of the ball is below the bottom of the paddle
-    BGT CHECK_PADDLE_COLLISIONS_END // If top corner of the ball is below the bottom of the paddle, no collision
+    BGT UPDATE_SCORE_IF_POSSIBLE_BUT_NO_COLLISION // If top corner of the ball is below the bottom of the paddle, no collision
     CMP R8, R6 // Check if bottom corner of the ball is above the top of the paddle
-    BLT CHECK_PADDLE_COLLISIONS_END // If bottom corner of the ball is above the top of the paddle, no collision
+    BLT UPDATE_SCORE_IF_POSSIBLE_BUT_NO_COLLISION // If bottom corner of the ball is above the top of the paddle, no collision
     MOV R4, #1 // If both conditions are satisfied, set flag to reverse x velocity
+    BL REVERSE_X_VELOCITY // Reverse x velocity if collision detected
+    B CHECK_PADDLE_COLLISIONS_END
+
+    UPDATE_SCORE_IF_POSSIBLE_BUT_NO_COLLISION:
+    // If ball is at the x position of the paddle but no collision detected, there is a scoring condition for the opponent player
+    CMP R5, #1
+    MOVEQ R0, #2    // if possible collision with player 1's paddle but no collision, player 2 scored
+    MOVNE R0, #1    // if possible collision with player 2's paddle but no collision, player 1 scored
+    BL UPDATE_SCORES
+    BL RESET_BALL // Reset ball position and velocity after score
 
     CHECK_PADDLE_COLLISIONS_END:
     POP {R5-R8, PC}
@@ -762,6 +767,7 @@ CHECK_PADDLE_COLLISIONS:
  * 2. updates the scores and resets the ball position and velocity if a score is detected
  * Arguments: R0 = ball_x (current x position of the ball)
  * Returns: None
+ * Note: This function is not in use in the current implementation since we are checking for scoring conditions in the CHECK_PADDLE_COLLISIONS function, but it can be used as an alternative way to check for scoring conditions if desired.
  */
 
 
