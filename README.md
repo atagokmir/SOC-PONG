@@ -32,10 +32,10 @@ SOC-PONG runs on the ARM Cortex-A9 processor of the DE1-SoC board. The game rend
 
 | Key | Action |
 |---|---|
-| KEY0 | Player 1 — Move Up |
-| KEY1 | Player 1 — Move Down |
-| KEY2 | Player 2 — Move Up |
-| KEY3 | Player 2 — Move Down |
+| KEY2 | Player 1 — Move Up |
+| KEY3 | Player 1 — Move Down |
+| KEY0 | Player 2 — Move Up |
+| KEY1 | Player 2 — Move Down |
 | Any key (Title Screen) | Start game |
 | Any key (Win Screen) | Return to title |
 
@@ -99,8 +99,9 @@ Timer IRQ fires
             ├── MOVE_BALL      (update ball_x / ball_y)
             └── CHECK_COLLISIONS
                     ├── CHECK_WALL_COLLISIONS   → REVERSE_Y_VELOCITY
-                    ├── CHECK_PADDLE_COLLISIONS → REVERSE_X_VELOCITY
-                    └── CHECK_SCORE → UPDATE_SCORES / END_GAME / RESET_BALL
+                    └── CHECK_PADDLE_COLLISIONS
+                            ├── collision detected  → REVERSE_X_VELOCITY
+                            └── ball past paddle    → UPDATE_SCORES / END_GAME / RESET_BALL
 ```
 
 ### State Machine (key-driven)
@@ -129,6 +130,18 @@ Every frame:
 | `PADDLE_SPEED` | 2 | Pixels per frame |
 | `WINNING_SCORE` | 10 | Score required to win |
 | `TIMER_LOAD_60_FPS` | 3,333,333 | A9 timer load value (200 MHz / 60) |
+
+---
+
+## Try Online (CPUlator)
+
+You can run SOC-PONG without a physical DE1-SoC board using [CPUlator](https://cpulator.01xz.net/?sys=arm-de1soc), an in-browser DE1-SoC simulator.
+
+1. Open [cpulator.01xz.net/?sys=arm-de1soc](https://cpulator.01xz.net/?sys=arm-de1soc)
+2. Load `cpulator_form.s` (the single-file build at the repo root)
+3. Compile and run — the VGA display, HEX displays, and pushbutton keys all work in the simulator
+
+> **Note:** `cpulator_form.s` is a concatenated single-file version of the full codebase, kept in sync with the modular `src/` sources.
 
 ---
 
