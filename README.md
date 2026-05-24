@@ -139,7 +139,8 @@ You can run SOC-PONG without a physical DE1-SoC board using [CPUlator](https://c
 
 1. Open [cpulator.01xz.net/?sys=arm-de1soc](https://cpulator.01xz.net/?sys=arm-de1soc)
 2. Load `cpulator_form.s` (the single-file build at the repo root)
-3. Compile and run — the VGA display, HEX displays, and pushbutton keys all work in the simulator
+3. On the left bottom side of the screen, there is settings menu. Uncheck all the debug check.
+4. Compile and run — the VGA display, HEX displays, and pushbutton keys all work in the simulator
 
 > **Note:** `cpulator_form.s` is a concatenated single-file version of the full codebase, kept in sync with the modular `src/` sources.
 
